@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f7f3ea'/%3E%3Cpath d='M9 23.5 17 4h6l-8 19.5z' fill='%23d8431f'/%3E%3Crect x='4' y='22.5' width='24' height='5' fill='%231c1a16'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>兩年長出近 500 個 AI 專案，我們如何守住身分、品質與資安 — WebConf Taiwan 2026</title>
+  <meta name="description" content="183 個專案在 22 個月內長到 593 個：以 Skill 規範開發流程、MCP Gateway 守住入口、AuthGate 統一身分認證。吳柏毅（appleboy）於 WebConf Taiwan 2026 的演講。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /*
+      Concept: field survey of an ecosystem nobody planted.
+      WebConf 2026's theme is 湧現 (emergence); the hero is the colony itself —
+      every dot is ten projects, appearing month by month.
+    */
+    :root {
+      --ground: #eef1e8;   /* herbarium paper, cool sage rather than cream */
+      --leaf:   #f7f9f3;   /* raised surfaces */
+      --ink:    #17231d;   /* forest ink, shared with the deck */
+      --moss:   #2f6b45;
+      --lichen: #c7d0bc;   /* rules */
+      --muted:  #56655b;
+      --rust:   #b4461f;   /* acceleration and risk only */
+      --serif:  'Noto Serif TC', 'Songti TC', serif;
+      --sans:   'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      --mono:   'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #0e1813;
+        --leaf:   #15231b;
+        --ink:    #e3eadf;
+        --moss:   #7cc39a;
+        --lichen: #2a3b31;
+        --muted:  #93a597;
+        --rust:   #f08a5d;
+        color-scheme: dark;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--ground);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--moss); color: var(--ground); }
+
+    a { color: inherit; }
+
+    a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--moss);
+      outline-offset: 4px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ── TOP ── */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 22px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .top-home { font-weight: 700; color: var(--ink); text-decoration: none; }
+    .top-home:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    /* ── HERO ── */
+    .hero { padding: 48px 0 0; }
+
+    .hero-event {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 5vw, 62px);
+      line-height: 1.28;
+      letter-spacing: 0.01em;
+      max-width: 17em;
+    }
+
+    .hero-title span { display: block; }
+
+    .hero-foot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 40px;
+      align-items: end;
+      margin-top: 28px;
+    }
+
+    .hero-desc { color: var(--muted); max-width: 38em; }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 12px 24px;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-solid { background: var(--ink); color: var(--ground); }
+    .btn-solid:hover { background: transparent; color: var(--ink); }
+    .btn-line:hover { background: var(--ink); color: var(--ground); }
+
+    /* ── COLONY (signature) ── */
+    .colony {
+      margin-top: 56px;
+      padding: 28px 32px 22px;
+      background: var(--leaf);
+      border: 1px solid var(--lichen);
+      border-radius: 4px;
+    }
+
+    .colony:focus-visible { outline: 2px solid var(--moss); outline-offset: 4px; }
+
+    .colony-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .colony-growth {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(20px, 2.4vw, 28px);
+      line-height: 1.3;
+    }
+
+    .colony-readout {
+      font-size: 15px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-height: 1.8em;
+    }
+
+    .colony-readout b {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0 4px;
+    }
+
+    .colony-readout .up { color: var(--rust); font-weight: 700; }
+
+    .colony svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+    .colony .dot { fill: var(--moss); }
+    .colony .dot.hot { fill: var(--rust); }
+    .colony .col.dim .dot { opacity: 0.28; }
+    .colony .axis { fill: var(--muted); font-family: var(--sans); font-size: 11px; }
+    .colony .axis.year { fill: var(--ink); font-weight: 700; font-size: 12px; }
+    .colony .base { stroke: var(--lichen); stroke-width: 1; }
+    .colony .mark-line { stroke: var(--rust); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .colony .mark-text { fill: var(--rust); font-family: var(--sans); font-size: 13px; font-weight: 700; }
+    .colony .hit { fill: transparent; cursor: crosshair; }
+
+    .colony .dot {
+      opacity: 0;
+      animation: sprout 0.5s ease-out forwards;
+    }
+
+    @keyframes sprout {
+      from { opacity: 0; transform: scale(0.2); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .colony-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    /* ── FACTS ── */
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 56px;
+      border-top: 2px solid var(--ink);
+      border-bottom: 1px solid var(--lichen);
+    }
+
+    .fact { padding: 18px 22px 20px 0; }
+    .fact + .fact { padding-left: 22px; border-left: 1px solid var(--lichen); }
+    .fact dt { font-size: 13px; color: var(--muted); }
+    .fact dd { font-weight: 700; font-size: 16px; line-height: 1.55; }
+
+    /* ── SECTIONS ── */
+    .sec { padding-top: 112px; }
+
+    .sec-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(26px, 3.2vw, 38px);
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .sec-lead {
+      color: var(--muted);
+      max-width: 38em;
+      margin-bottom: 44px;
+    }
+
+    /* ── RULES (Agent / Connections / Code) ── */
+    .rules { list-style: none; border-top: 1px solid var(--lichen); }
+
+    .rule {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1.4fr);
+      gap: 32px;
+      align-items: baseline;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--lichen);
+    }
+
+    .rule-word {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      color: var(--moss);
+    }
+
+    .rule-q { font-family: var(--serif); font-weight: 700; font-size: 20px; }
+    .rule-a { color: var(--muted); }
+
+    /* ── CHAPTERS ── */
+    .chapters { list-style: none; border-top: 2px solid var(--ink); }
+
+    .chapter {
+      display: grid;
+      grid-template-columns: 5.5em minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 28px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--lichen);
+    }
+
+    .chapter-pages {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      padding-top: 6px;
+    }
+
+    .chapter h3 {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 21px;
+      line-height: 1.5;
+    }
+
+    .chapter-role {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--moss);
+      border: 1px solid var(--moss);
+      border-radius: 999px;
+      padding: 0 10px;
+    }
+
+    .chapter p { color: var(--muted); font-size: 15px; }
+
+    .chapter code {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    /* ── ROLLOUT ── */
+    .rollout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      list-style: none;
+    }
+
+    .phase { border-top: 6px solid var(--moss); padding: 14px 16px 0 0; }
+    .phase:nth-child(4) { border-top-color: var(--ink); }
+
+    .phase-weeks {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phase h3 {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 20px;
+      margin: 2px 0 6px;
+    }
+
+    .phase p { color: var(--muted); font-size: 14.5px; line-height: 1.75; }
+
+    .rollout-note { font-size: 14px; color: var(--muted); margin-top: 24px; max-width: 46em; }
+
+    /* ── TOKENS (Claude Code, 30 days) ── */
+    .tokens {
+      margin-top: 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .tokens-lead h3 {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 22px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .tokens-lead p { color: var(--muted); font-size: 15px; }
+
+    .tokens-total {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(34px, 4.6vw, 52px);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tokens-unit { font-size: 15px; color: var(--muted); margin: 4px 0 18px; }
+
+    .split {
+      display: flex;
+      height: 14px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--lichen);
+    }
+
+    .split i { display: block; height: 100%; }
+    .split .refresh { background: var(--moss); width: 94.29%; }
+    .split .grant   { background: var(--rust); width: 5.71%; }
+
+    .split-legend {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split-legend span::before {
+      content: '';
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: 0;
+    }
+
+    .split-legend .k-refresh::before { background: var(--moss); }
+    .split-legend .k-grant::before { background: var(--rust); }
+
+    .tokens-more {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--lichen);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .tokens-more b { color: var(--ink); font-size: 18px; margin-right: 6px; font-variant-numeric: tabular-nums; }
+
+    /* ── HOLD (identity / quality / security) ── */
+    .hold {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--lichen);
+    }
+
+    .hold > div { padding: 28px 28px 4px 0; }
+    .hold > div + div { padding-left: 28px; border-left: 1px solid var(--lichen); }
+
+    .hold h3 {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 30px;
+      line-height: 1.3;
+    }
+
+    .hold .en { font-size: 13px; color: var(--muted); margin-bottom: 12px; display: block; }
+    .hold ul { list-style: none; display: grid; gap: 6px; }
+
+    .hold li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 15.5px;
+    }
+
+    .hold li::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0.72em;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--moss);
+    }
+
+    /* ── DECK ── */
+    .deck {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      overflow: hidden;
+      text-decoration: none;
+      background: var(--leaf);
+    }
+
+    .deck-cover {
+      aspect-ratio: 16 / 9;
+      padding: 7% 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 2px solid var(--ink);
+      background:
+        radial-gradient(circle, var(--lichen) 1.6px, transparent 2px) 0 0 / 18px 18px,
+        var(--leaf);
+    }
+
+    .deck-cover small { font-size: 13px; color: var(--muted); }
+
+    .deck-cover strong {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(20px, 2.6vw, 32px);
+      line-height: 1.35;
+      background: var(--leaf);
+      align-self: flex-start;
+      padding-right: 8px;
+    }
+
+    .deck-info {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .deck-info h3 { font-family: var(--serif); font-size: 24px; font-weight: 900; }
+    .deck-info p { color: var(--muted); font-size: 15px; }
+
+    .deck-go {
+      margin-top: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 2px;
+    }
+
+    .deck:hover .deck-go { color: var(--moss); }
+
+    /* ── SPEAKER ── */
+    .speaker {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+      border-top: 2px solid var(--ink);
+      padding-top: 36px;
+    }
+
+    .speaker-mark {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--moss);
+      color: var(--ground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 900;
+    }
+
+    .speaker-name { font-family: var(--serif); font-size: 28px; font-weight: 900; line-height: 1.3; }
+    .speaker-name span { font-family: var(--sans); font-weight: 500; color: var(--muted); font-size: 20px; margin-left: 8px; }
+    .speaker-role { font-weight: 700; margin: 4px 0 14px; }
+    .speaker-bio { color: var(--muted); max-width: 40em; margin-bottom: 16px; }
+    .speaker-links { display: flex; gap: 8px 24px; flex-wrap: wrap; font-weight: 700; }
+    .speaker-links a { text-underline-offset: 4px; }
+    .speaker-links a:hover { color: var(--moss); }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 112px;
+      border-top: 1px solid var(--lichen);
+      padding: 28px 0 40px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .footer a { text-underline-offset: 4px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .wrap { padding: 0 22px; }
+      .hero { padding-top: 24px; }
+      .hero-foot { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .colony { padding: 20px 16px 16px; margin-top: 40px; }
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact:nth-child(3) { padding-left: 0; border-left: 0; }
+      .fact:nth-child(-n+2) { border-bottom: 1px solid var(--lichen); }
+      .rule { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .chapter { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+      .chapter-pages { padding-top: 0; }
+      .rollout { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+      .tokens { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .hold { grid-template-columns: minmax(0, 1fr); }
+      .hold > div, .hold > div + div { padding: 24px 0 4px; border-left: 0; }
+      .hold > div + div { border-top: 1px solid var(--lichen); }
+      .deck { grid-template-columns: minmax(0, 1fr); }
+      .deck-cover { border-right: 0; border-bottom: 2px solid var(--ink); }
+      .speaker { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .sec { padding-top: 84px; }
+    }
+
+    @media (max-width: 520px) {
+      .rollout { grid-template-columns: minmax(0, 1fr); }
+      .hero-title { font-size: 30px; }
+      .hero-title span { display: inline; }
+      /* keep dots legible: let the colony scroll, newest months in view */
+      .colony-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; }
+      .colony-scroll svg { min-width: 680px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .colony .dot { animation: none; opacity: 1; }
+      .btn { transition: none; }
+    }
+  </style>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="appleboy / slides">
+  <meta property="og:title" content="兩年長出近 500 個 AI 專案，我們如何守住身分、品質與資安 — WebConf Taiwan 2026">
+  <meta property="og:description" content="183 個專案在 22 個月內長到 593 個：以 Skill 規範開發流程、MCP Gateway 守住入口、AuthGate 統一身分認證。吳柏毅（appleboy）於 WebConf Taiwan 2026 的演講。">
+  <meta property="og:url" content="https://appleboy.github.io/slides/2026/1211-webconf-talk/">
+  <meta property="og:image" content="https://appleboy.github.io/slides/2026/1211-webconf-talk/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="兩年長出近 500 個 AI 專案，我們如何守住身分、品質與資安 — WebConf Taiwan 2026">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="兩年長出近 500 個 AI 專案，我們如何守住身分、品質與資安 — WebConf Taiwan 2026">
+  <meta name="twitter:description" content="183 個專案在 22 個月內長到 593 個：以 Skill 規範開發流程、MCP Gateway 守住入口、AuthGate 統一身分認證。吳柏毅（appleboy）於 WebConf Taiwan 2026 的演講。">
+  <meta name="twitter:image" content="https://appleboy.github.io/slides/2026/1211-webconf-talk/og-image.png">
+</head>
+<body>
+
+  <div class="wrap">
+    <nav class="top" aria-label="頁面導覽">
+      <a class="top-home" href="../../">appleboy / slides</a>
+      <span>WebConf Taiwan 2026｜演講</span>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <header class="hero">
+      <p class="hero-event">WebConf Taiwan 2026　12.11（五）Day 1　15:20 – 16:05　M 棟</p>
+      <h1 class="hero-title">
+        <span>兩年長出近 500 個 AI 專案，</span>
+        <span>我們如何守住身分、品質與資安</span>
+      </h1>
+      <div class="hero-foot">
+        <p class="hero-desc">沒有人規劃要長出這麼多專案。Claude Code、Skill 與各家新工具普及之後，Web Service、CLI 與 MCP Server 自己冒了出來。生態系長得太快，無法由上而下控制；平台團隊真正能設計的，是讓它健康生長的規則。</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="slides-zh.html">開啟投影片</a>
+          <a class="btn btn-line" href="https://webconf.tw/agenda?speaker=bo-yi-wu" target="_blank" rel="noopener">大會議程</a>
+        </div>
+      </div>
+
+      <!-- Signature: the colony. One dot = ten projects, one column = one month. -->
+      <figure class="colony" id="colony" tabindex="0" aria-labelledby="colony-cap">
+        <div class="colony-head">
+          <p class="colony-growth">22 個月，183 → 593 個專案</p>
+          <p class="colony-readout" id="colony-readout" aria-live="polite">2026-11<b>593</b>個專案<span class="up">　較前月 +30%</span></p>
+        </div>
+        <div class="colony-scroll" id="colony-scroll">
+          <svg id="colony-svg" role="img" aria-label="2025 年 1 月到 2026 年 11 月，每月不重複專案數從 183 成長到 593"></svg>
+        </div>
+        <figcaption class="colony-note" id="colony-cap">每一點代表 10 個專案，每一欄是一個月的不重複 Project 數。最後兩個月明顯加速：457（+24%）、593（+30%）。移動滑鼠或用左右鍵查看各月數字。</figcaption>
+        <table class="sr-only">
+          <caption>每月不重複 Project 數</caption>
+          <tbody id="colony-table"></tbody>
+        </table>
+      </figure>
+    </header>
+
+    <!-- ── FACTS ── -->
+    <dl class="facts">
+      <div class="fact"><dt>活動</dt><dd>WebConf Taiwan 2026</dd></div>
+      <div class="fact"><dt>時間</dt><dd>2026.12.11（五）<br>15:20 – 16:05</dd></div>
+      <div class="fact"><dt>地點</dt><dd>瓶蓋工廠台北製造所 M 棟</dd></div>
+      <div class="fact"><dt>主題</dt><dd>AI Agent、Backend、DevOps、Security</dd></div>
+    </dl>
+
+    <main>
+
+      <!-- ── RULES ── -->
+      <section class="sec" aria-labelledby="rules-title">
+        <h2 class="sec-title" id="rules-title">不靠自律，靠三條規則</h2>
+        <p class="sec-lead">WebConf 2026 的年度主題是「湧現」，Tagline 是 Agent、Connections、Code。這場演講的三個問題，剛好各對應一個字。</p>
+        <ul class="rules">
+          <li class="rule">
+            <span class="rule-word">Agent</span>
+            <span class="rule-q">誰能用？</span>
+            <span class="rule-a">每個 Agent 都有可撤銷的身分。CLI 走 Device Flow，MCP Server 作為 Resource Server，Token 看得到、撤得掉。</span>
+          </li>
+          <li class="rule">
+            <span class="rule-word">Connections</span>
+            <span class="rule-q">能接什麼？</span>
+            <span class="rule-a">每個能力都以 Skill + MCP 接入。MCP Gateway 守入口，Token 綁定特定的 MCP Server，A 服務的 Token 打不進 B 服務。</span>
+          </li>
+          <li class="rule">
+            <span class="rule-word">Code</span>
+            <span class="rule-q">寫出來的東西能不能信？</span>
+            <span class="rule-a">每一行 code 都經過 AI 審查與 CI 掃描。人只在頭尾介入：開頭對齊方向，結尾做最終把關。</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ── CHAPTERS ── -->
+      <section class="sec" aria-labelledby="chapters-title">
+        <h2 class="sec-title" id="chapters-title">45 分鐘，從開發流程講到身分認證</h2>
+        <p class="sec-lead">前半場談品質：人為把關、AI 主導。後半場談資安：當 MCP 與 Agent 多到管不過來，認證要收斂到同一個入口。</p>
+        <ol class="chapters">
+          <li class="chapter">
+            <span class="chapter-pages">投影片 4–10</span>
+            <div><h3>軟體開發流程變化</h3><span class="chapter-role">人為把關，AI 主導</span></div>
+            <p>讓 Skill 成為團隊的開發規範，從 <code>/plan-feature</code> 到 <code>/pr-prepare</code>，中間由 AI 自動迭代。AI 寫得更快，CI 就要把得更嚴：每一行都要通過 Coverity 與 Trivy 掃描。</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter-pages">投影片 11–13</span>
+            <div><h3>管理團隊的開發進度</h3><span class="chapter-role">人為把關，AI 主導</span></div>
+            <p>從「問進度」改成「看流程狀態」。CI 串起 Jira，工單從建立到 merge 自動流轉；Agent 串接 Gitea 與 Jira，MCP 是首選。</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter-pages">投影片 14–21</span>
+            <div><h3>如何管理及導入 MCP</h3><span class="chapter-role">人為管理，AI 主導</span></div>
+            <p>導入 MCP 最大的問題是寫死在設定檔裡的 API Key。改走 MCP OAuth：入口驗證交給 Gateway（401、PRM、JWT），業務權限留在服務本身。</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter-pages">投影片 22–26</span>
+            <div><h3>如何管理 Agent</h3><span class="chapter-role">人為管理，AI 主導</span></div>
+            <p>Coding CLI Agent 佔全公司七成以上用量。Claude Code、Codex、OpenCode 與 EDA Tool 統一透過 CCH 安裝、更新與登入。</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter-pages">投影片 27–35</span>
+            <div><h3>AuthGate 身分認證</h3></div>
+            <p>近 500 個專案不可能各自做登入。Device Flow + PKCE 讓 CLI 與 MCP 不寫死金鑰；同仁能自助查看、撤銷 Token 與授權過的應用程式，每個事件都進稽核日誌。</p>
+          </li>
+          <li class="chapter">
+            <span class="chapter-pages">投影片 36–41</span>
+            <div><h3>兩個月導入全公司</h3></div>
+            <p>CLI 先行，再遷移 MCP。看不懂的 OAuth 註冊表單換成引導流程，再做一個 MCP 幫 Service Owner 改程式碼。</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ── ROLLOUT ── -->
+      <section class="sec" aria-labelledby="rollout-title">
+        <h2 class="sec-title" id="rollout-title">八週，四個里程碑</h2>
+        <p class="sec-lead">每兩週一個里程碑，新舊並行，不增加 MCP Owner 的負擔，每週用導入率追蹤進度。</p>
+        <ol class="rollout">
+          <li class="phase">
+            <span class="phase-weeks">第 1–2 週</span>
+            <h3>打好地基</h3>
+            <p>AuthGate 與 MCP Gateway 上線，盤點現有的 MCP、Skill、Bot 與 CLI。</p>
+          </li>
+          <li class="phase">
+            <span class="phase-weeks">第 3–4 週</span>
+            <h3>CLI 先行</h3>
+            <p>發布 CCH 統一入口，Device Flow 支援純 Linux 跳板機，由試點團隊先導入。</p>
+          </li>
+          <li class="phase">
+            <span class="phase-weeks">第 5–6 週</span>
+            <h3>MCP 遷移</h3>
+            <p>既有 MCP 掛上 Gateway，Owner 只寫 Tool 邏輯；不走 OAuth 的服務改申請 API Key。</p>
+          </li>
+          <li class="phase">
+            <span class="phase-weeks">第 7–8 週</span>
+            <h3>收斂與稽核</h3>
+            <p>停用寫死的舊金鑰，稽核與 Token 自助管理上線，未導入的專案逐一追蹤。</p>
+          </li>
+        </ol>
+
+        <div class="tokens">
+          <div class="tokens-lead">
+            <h3>導入之後，同仁幾乎不用重新登入</h3>
+            <p>以 Claude Code 為例，近 30 天簽發的 Access Token 裡，絕大多數是 refresh token 自動換發。第一次使用時，每位同仁都會看到一次 Consent 授權同意頁。</p>
+          </div>
+          <div>
+            <div class="tokens-total">183,769</div>
+            <p class="tokens-unit">近 30 天簽發的 Access Token</p>
+            <div class="split" role="img" aria-label="自動換發 173,279 個，佔 94%；使用者新授權 10,490 個，佔 6%">
+              <i class="refresh"></i><i class="grant"></i>
+            </div>
+            <div class="split-legend">
+              <span class="k-refresh">自動換發 173,279（94%）</span>
+              <span class="k-grant">使用者新授權 10,490（6%）</span>
+            </div>
+            <div class="tokens-more">
+              <span><b>10,760</b>次憑證驗證</span>
+              <span><b>8,294</b>單日最高簽發</span>
+              <span><b>0</b>新註冊的個人 API 金鑰</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── HOLD ── -->
+      <section class="sec" aria-labelledby="hold-title">
+        <h2 class="sec-title" id="hold-title">靠三件事守住</h2>
+        <p class="sec-lead">數字還會繼續長，規則也要跟著調整。這是演講最後帶回去的檢查清單。</p>
+        <div class="hold">
+          <div>
+            <h3>身分</h3><span class="en">Identity</span>
+            <ul>
+              <li>AuthGate 統一登入</li>
+              <li>Device Flow 支援 CLI</li>
+              <li>Token 看得到、撤得掉</li>
+            </ul>
+          </div>
+          <div>
+            <h3>品質</h3><span class="en">Quality</span>
+            <ul>
+              <li>Plan 先行、PR Review</li>
+              <li>CI Gate 自動把關</li>
+              <li>人為把關，AI 主導</li>
+            </ul>
+          </div>
+          <div>
+            <h3>資安</h3><span class="en">Security</span>
+            <ul>
+              <li>MCP Gateway 統一入口</li>
+              <li>OAuth 驗證，不再寫死金鑰</li>
+              <li>授權與稽核可追蹤</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── DECK ── -->
+      <section class="sec" aria-labelledby="deck-title">
+        <h2 class="sec-title" id="deck-title">投影片</h2>
+        <p class="sec-lead">共 41 頁，每頁附講者備註。開啟後可用鍵盤左右鍵翻頁。</p>
+        <a class="deck" href="slides-zh.html">
+          <div class="deck-cover">
+            <small>WebConf Taiwan 2026　12.11</small>
+            <strong>兩年長出近 500 個 AI 專案，<br>我們如何守住身分、品質與資安</strong>
+          </div>
+          <div class="deck-info">
+            <h3>中文投影片</h3>
+            <p>繁體中文，16:9，41 頁。</p>
+            <span class="deck-go">開啟投影片</span>
+          </div>
+        </a>
+      </section>
+
+      <!-- ── SPEAKER ── -->
+      <section class="sec" aria-labelledby="speaker-title">
+        <h2 class="sec-title" id="speaker-title">講者</h2>
+        <div class="speaker">
+          <div class="speaker-mark" aria-hidden="true">吳</div>
+          <div>
+            <div class="speaker-name">吳柏毅<span>Appleboy</span></div>
+            <div class="speaker-role">聯發科技 後端架構工程師</div>
+            <p class="speaker-bio">負責公司內部 Technology Platform 開發與維運，以 Go 打造微服務，推動 DevOps 與自動化流程。長期貢獻開源專案，目前專注於 AI 工具導入，探索 AI 能為軟體團隊帶來多少價值。</p>
+            <div class="speaker-links">
+              <a href="https://github.com/appleboy" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://speakerdeck.com/appleboy" target="_blank" rel="noopener">Speaker Deck</a>
+              <a href="../1014-hwdc-talk/">延伸閱讀：HWDC 2026 身分認證治理演講</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>WebConf Taiwan 2026｜兩年長出近 500 個 AI 專案，我們如何守住身分、品質與資安</span>
+      <a href="https://webconf.tw/" target="_blank" rel="noopener">webconf.tw</a>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const DATA = [183, 187, 210, 240, 230, 235, 245, 240, 249, 251, 255, 266,
+                    273, 274, 294, 302, 328, 331, 367, 360, 368, 457, 593];
+      const MARKS = { 1: 'Claude Code 問世', 9: 'Skill 出現' };
+      const HOT = 21;              // the last two months accelerate
+      const PER_DOT = 10;
+      const COLS_PER_MONTH = 3;    // dots are laid three abreast in each month
+      const D = 9, G = 3;          // dot pitch
+      const MONTH_W = COLS_PER_MONTH * (D + G) + 10;
+      const maxRows = Math.ceil(Math.round(Math.max(...DATA) / PER_DOT) / COLS_PER_MONTH);
+      const TOP = 30, PLOT_H = maxRows * (D + G), AXIS = 40;
+      const W = DATA.length * MONTH_W, H = TOP + PLOT_H + AXIS;
+
+      const svg = document.getElementById('colony-svg');
+      const readout = document.getElementById('colony-readout');
+      const figure = document.getElementById('colony');
+      const table = document.getElementById('colony-table');
+      const NS = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs) => {
+        const n = document.createElementNS(NS, tag);
+        for (const k in attrs) n.setAttribute(k, attrs[k]);
+        return n;
+      };
+      const label = i => `${i < 12 ? 2025 : 2026}-${String(i % 12 + 1).padStart(2, '0')}`;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const cols = [];
+
+      DATA.forEach((v, i) => {
+        const x0 = i * MONTH_W;
+        const g = el('g', { class: 'col' });
+        const n = Math.round(v / PER_DOT);
+        for (let k = 0; k < n; k++) {
+          const cx = x0 + (k % COLS_PER_MONTH) * (D + G) + D / 2;
+          const cy = TOP + PLOT_H - Math.floor(k / COLS_PER_MONTH) * (D + G) - D / 2;
+          const c = el('circle', { class: 'dot' + (i >= HOT ? ' hot' : ''), cx, cy, r: D / 2 });
+          c.style.transformOrigin = `${cx}px ${cy}px`;
+          c.style.animationDelay = `${i * 55 + Math.floor(k / COLS_PER_MONTH) * 12}ms`;
+          g.appendChild(c);
+        }
+        const hit = el('rect', { class: 'hit', x: x0 - 5, y: 0, width: MONTH_W, height: TOP + PLOT_H });
+        hit.addEventListener('pointerenter', () => show(i));
+        g.appendChild(hit);
+        svg.appendChild(g);
+        cols.push(g);
+
+        const t = el('text', { class: 'axis', x: x0 + COLS_PER_MONTH * (D + G) / 2 - G / 2, y: TOP + PLOT_H + 18, 'text-anchor': 'middle' });
+        t.textContent = i % 12 + 1;
+        svg.appendChild(t);
+
+        if (MARKS[i]) {
+          const mx = x0 - 6;
+          const top = TOP + PLOT_H - Math.ceil(n / COLS_PER_MONTH) * (D + G) - 8;
+          svg.appendChild(el('line', { class: 'mark-line', x1: mx, x2: mx, y1: 8, y2: TOP + PLOT_H }));
+          const mt = el('text', { class: 'mark-text', x: mx + 6, y: 16 });
+          mt.textContent = MARKS[i];
+          svg.appendChild(mt);
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<th scope="row">${label(i)}</th><td>${v}</td>`;
+        table.appendChild(tr);
+      });
+
+      svg.appendChild(el('line', { class: 'base', x1: -5, x2: W - 10, y1: TOP + PLOT_H + 4, y2: TOP + PLOT_H + 4 }));
+      [[0, '2025'], [12, '2026']].forEach(([i, y]) => {
+        const t = el('text', { class: 'axis year', x: i * MONTH_W, y: TOP + PLOT_H + 36 });
+        t.textContent = y;
+        svg.appendChild(t);
+      });
+
+      let current = DATA.length - 1;
+      function show(i) {
+        current = i;
+        const v = DATA[i];
+        const prev = DATA[i - 1];
+        const pct = prev ? Math.round((v - prev) / prev * 100) : null;
+        const delta = pct === null ? '' : `<span class="${i >= HOT ? 'up' : ''}">　較前月 ${pct >= 0 ? '+' : ''}${pct}%</span>`;
+        readout.innerHTML = `${label(i)}<b>${v}</b>個專案${delta}`;
+        cols.forEach((g, k) => g.classList.toggle('dim', k > i));
+      }
+
+      const scroller = document.getElementById('colony-scroll');
+      scroller.scrollLeft = scroller.scrollWidth;
+
+      svg.addEventListener('pointerleave', () => show(DATA.length - 1));
+      figure.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' && current > 0) { show(current - 1); e.preventDefault(); }
+        if (e.key === 'ArrowRight' && current < DATA.length - 1) { show(current + 1); e.preventDefault(); }
+      });
+    })();
+  </script>
+</body>
+</html>
